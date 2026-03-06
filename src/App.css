@@ -56,7 +56,6 @@
   direction: rtl;
 }
 
-/* Right panel (controls) */
 .panel-controls {
   border-left: 1px solid var(--border);
   padding: 28px;
@@ -66,7 +65,6 @@
   background: var(--surface);
 }
 
-/* Left panel (preview) */
 .panel-preview {
   padding: 28px;
   display: flex;
@@ -154,172 +152,24 @@
   border-radius: 8px;
 }
 
-/* ── Style analysis card ─────────────────────── */
-.style-card {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-}
-
-.style-card .section-label {
-  margin-bottom: 10px;
-}
-
-.style-card-loading {
-  text-align: center;
-  padding: 10px 0;
-}
-
-.style-attrs {
+/* ── Analysis status ─────────────────────────── */
+.analysis-status {
   display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.style-attr-row {
-  display: flex;
-  gap: 10px;
-  font-size: 0.8rem;
-  line-height: 1.4;
-}
-
-.style-attr-key {
-  flex-shrink: 0;
-  min-width: 52px;
-  font-weight: 700;
-  color: var(--text-muted);
-  font-size: 0.72rem;
-  padding-top: 1px;
-}
-
-.style-attr-val {
-  color: var(--text);
-}
-
-.style-attr-val.highlight {
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.style-prompt-details {
-  margin-top: 6px;
-  font-size: 0.75rem;
-}
-
-.style-prompt-details summary {
-  cursor: pointer;
-  color: var(--accent);
-  font-weight: 600;
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
-}
-
-.style-prompt-text {
-  margin-top: 6px;
-  padding: 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text-muted);
-  line-height: 1.5;
-  font-size: 0.75rem;
-  direction: ltr;
-  text-align: left;
-}
-
-.spinner.dark {
-  border-color: rgba(0,0,0,0.1);
-  border-top-color: var(--accent);
-}
-
-.status-dot.analyzing {
-  background: var(--accent);
-  animation: pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-
-/* ── Mode toggle ─────────────────────────────── */
-.mode-toggle {
-  display: flex;
-  gap: 10px;
-}
-
-.mode-btn {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 12px 10px;
-  background: var(--bg);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
-  color: var(--text-muted);
-}
-
-.mode-btn:hover {
-  border-color: var(--accent);
-  color: var(--text);
-}
-
-.mode-btn.active {
-  background: var(--accent-light);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.mode-btn-icon {
-  font-size: 1.1rem;
-}
-
-.mode-btn .mode-btn-sub {
-  font-size: 0.65rem;
-  opacity: 0.6;
-  font-weight: 400;
-}
-
-/* ── Sliders ─────────────────────────────────── */
-.sliders {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.slider-row {
-  display: flex;
-  flex-direction: column;
   gap: 8px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.82rem;
+  color: var(--text-muted);
 }
 
-.slider-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.slider-name {
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--text);
-}
-
-.slider-value {
-  font-size: 0.78rem;
-  color: var(--accent);
-  font-weight: 700;
-  min-width: 28px;
-  text-align: left;
-  background: var(--accent-light);
-  padding: 1px 8px;
-  border-radius: 6px;
+.analysis-status.ready {
+  color: #10b981;
+  border-color: #10b98133;
+  background: #10b98108;
+  font-weight: 600;
 }
 
 /* ── Generate button ─────────────────────────── */
@@ -393,7 +243,6 @@
   min-height: 320px;
   position: relative;
   overflow: hidden;
-  /* checkerboard for transparent preview */
   background-image:
     linear-gradient(45deg, #e8e8ec 25%, transparent 25%),
     linear-gradient(-45deg, #e8e8ec 25%, transparent 25%),
@@ -462,6 +311,16 @@
   box-shadow: 0 0 6px #ef444444;
 }
 
+.status-dot.analyzing {
+  background: var(--accent);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
 /* ── Download buttons ────────────────────────── */
 .download-row {
   display: flex;
@@ -509,4 +368,9 @@
   display: inline-block;
   vertical-align: middle;
   margin-right: 8px;
+}
+
+.spinner.dark {
+  border-color: rgba(0,0,0,0.1);
+  border-top-color: var(--accent);
 }

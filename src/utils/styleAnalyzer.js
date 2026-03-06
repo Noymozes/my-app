@@ -1,9 +1,8 @@
 /**
- * Style Analyzer — uses free Gemini vision (text-only response) to extract
- * structured style attributes from any reference image.
+ * Style Analyzer — uses free Gemini 2.5 Flash (text-only response) to extract
+ * a detailed style description from any reference image.
  *
- * Model: gemini-2.5-flash (free tier, text-only response)
- * Uses responseMimeType: application/json for reliable structured output.
+ * The output is a rich prompt that can be applied to Hebrew text images.
  */
 
 const ANALYSIS_MODEL = 'gemini-2.5-flash';
@@ -18,25 +17,31 @@ function fileToBase64(file) {
   });
 }
 
-const ANALYSIS_PROMPT = `Analyze this image and extract its Style Attributes. Return a JSON object with these exact keys:
+const ANALYSIS_PROMPT = `You are a visual style extraction engine. Analyze this image in extreme detail and describe EVERY visual property of the style applied to any text, shapes, or objects in it.
 
-- era: the era/decade and aesthetic movement
-- typography: object with fontStyle, lineQuality, connection (if no text, describe texture equivalents)
-- depthEffects: object with structure, coloring, tones
-- shadow: object with type, vibe
-- colorPalette: object with main, background, accents
-- overallFeel: 2-4 word aesthetic summary
-- generationPrompt: a detailed 50-80 word prompt instructing an AI to generate a TEXTURE/PATTERN embodying this exact style. Focus on colors, patterns, material feel, depth, mood. Do NOT mention text or letters.`;
+Return a JSON object with these exact keys:
+
+- material: what the surface looks like (e.g., "glossy candy coating", "rough stone", "metallic chrome", "frosted glass")
+- texture: surface details (e.g., "sprinkles and sugar crystals", "marble veins", "brushed metal scratches")
+- colorScheme: exact colors used, be very specific (e.g., "pastel pink base with white cream drizzle, rainbow sprinkles in red/yellow/blue/green")
+- lighting: how light interacts with the surface (e.g., "strong top-left highlight with soft ambient glow", "neon backlit glow")
+- depthAndDimension: 3D effects (e.g., "thick extruded 3D letters with rounded edges", "flat 2D with drop shadow", "embossed with bevel")
+- shadowAndGlow: shadow/glow details (e.g., "soft pink drop shadow, subtle inner glow", "hard black shadow at 45 degrees")
+- decorativeElements: any extra decorations (e.g., "cream swirls on top, cherry on the letter corners, melting drips on edges")
+- backgroundTreatment: what the background looks like relative to the text
+- overallStyle: 2-4 word summary (e.g., "Sweet Candy Lettering", "Retro Chrome 3D")
+- applicationPrompt: Write a DETAILED 80-120 word instruction for an AI image generator. The instruction must describe EXACTLY how to transform plain black Hebrew text on white background into this style. Describe every visual layer: base material, texture, colors, lighting, 3D effects, shadows, decorations. Be extremely specific. Do NOT mention specific letters or words — describe the style that applies to ANY Hebrew text.`;
 
 /**
- * Analyzes a style reference image and extracts structured attributes.
+ * Analyzes a style reference image and returns structured style attributes.
+ * Runs on free Gemini 2.5 Flash (text-only output).
  *
  * @param {File} styleImageFile
  * @param {function} onStatus
- * @returns {Promise<object>} Parsed style attributes object
+ * @returns {Promise<object>}
  */
 export async function analyzeStyle(styleImageFile, onStatus = () => {}) {
-  onStatus('מנתח סגנון עם Gemini...');
+  onStatus('מנתח סגנון...');
   const base64 = await fileToBase64(styleImageFile);
   const mimeType = styleImageFile.type || 'image/png';
 
@@ -52,7 +57,7 @@ export async function analyzeStyle(styleImageFile, onStatus = () => {}) {
       }],
       generationConfig: {
         temperature: 0.3,
-        maxOutputTokens: 1024,
+        maxOutputTokens: 2048,
         responseMimeType: 'application/json',
       },
     }),
@@ -64,26 +69,19 @@ export async function analyzeStyle(styleImageFile, onStatus = () => {}) {
   }
 
   const json = await res.json();
-  const candidates = json.candidates;
-  if (!candidates?.length) {
-    throw new Error('Gemini returned no analysis candidates');
-  }
-
-  const text = candidates[0].content?.parts
+  const text = json.candidates?.[0]?.content?.parts
     ?.filter((p) => p.text)
     .map((p) => p.text)
     .join('');
 
-  if (!text) {
-    throw new Error('Gemini returned no text in analysis');
-  }
+  if (!text) throw new Error('Gemini returned no analysis');
 
   try {
-    const attributes = JSON.parse(text);
+    const attrs = JSON.parse(text);
     onStatus('ניתוח הושלם');
-    return attributes;
-  } catch (e) {
-    console.warn('[styleAnalyzer] Raw response:', text);
-    throw new Error('Failed to parse style analysis JSON');
+    return attrs;
+  } catch {
+    console.warn('[styleAnalyzer] Raw:', text);
+    throw new Error('Failed to parse style analysis');
   }
 }
